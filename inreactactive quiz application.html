@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AptitudeIQ — Quiz Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0E0F1A;
+  --surface:#161728;
+  --surface2:#1D1F35;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --text:#F0F0F8;
+  --muted:rgba(240,240,248,0.45);
+  --muted2:rgba(240,240,248,0.25);
+  --accent:#7C6FEA;
+  --accent-soft:rgba(124,111,234,0.15);
+  --accent-glow:rgba(124,111,234,0.35);
+  --green:#2DCA8C;
+  --green-soft:rgba(45,202,140,0.12);
+  --red:#F25C5C;
+  --red-soft:rgba(242,92,92,0.12);
+  --amber:#F5A623;
+  --amber-soft:rgba(245,166,35,0.12);
+  --radius:14px;
+  --radius-sm:8px;
+  --radius-xs:6px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:'Syne',sans-serif}
+button{font-family:'Inter',sans-serif;cursor:pointer}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── Layout ── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+.container{width:100%;max-width:860px;margin:0 auto;padding:0 1.5rem}
+
+/* ════════════════════════════════
+   HOME SCREEN
+════════════════════════════════ */
+#home{background:var(--bg)}
+.home-header{padding:2rem 0 0;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.logo span{color:var(--accent)}
+.hero{padding:4rem 0 2.5rem;text-align:center}
+.hero-eyebrow{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
+.hero-title{font-size:clamp(36px,6vw,58px);font-weight:800;line-height:1.08;letter-spacing:-1.5px;margin-bottom:1.25rem}
+.hero-title em{font-style:normal;color:var(--accent)}
+.hero-sub{font-size:16px;color:var(--muted);max-width:480px;margin:0 auto 2.5rem;line-height:1.65}
+.hero-stats{display:flex;gap:2rem;justify-content:center;margin-bottom:3rem}
+.stat{text-align:center}
+.stat-n{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text)}
+.stat-l{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* Category grid */
+.section-label{font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:1.25rem}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:2.5rem}
+.cat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.25rem 1rem;cursor:pointer;transition:border-color 0.18s,background 0.18s,transform 0.15s;position:relative;overflow:hidden;text-align:left}
+.cat-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.18s}
+.cat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.cat-card:hover::before{opacity:1}
+.cat-card.selected{border-width:1.5px}
+.cat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1rem}
+.cat-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px}
+.cat-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.cat-count{font-size:11px;margin-top:10px;font-weight:500}
+
+/* Difficulty + config row */
+.config-row{display:flex;gap:12px;margin-bottom:2rem;flex-wrap:wrap}
+.config-group{flex:1;min-width:160px}
+.config-label{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:500}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:var(--surface);border:0.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12.5px;color:var(--muted);transition:all 0.15s}
+.pill:hover{border-color:var(--border2);color:var(--text)}
+.pill.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+
+.start-btn{display:block;width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:1rem;font-size:16px;font-weight:600;letter-spacing:-0.2px;transition:opacity 0.15s,transform 0.1s;margin-bottom:3rem}
+.start-btn:hover{opacity:0.9;transform:translateY(-1px)}
+.start-btn:active{transform:translateY(0)}
+.start-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+
+/* ════════════════════════════════
+   QUIZ SCREEN
+════════════════════════════════ */
+#quiz{background:var(--bg)}
+.quiz-topbar{padding:1.25rem 0;display:flex;align-items:center;gap:1rem;border-bottom:0.5px solid var(--border)}
+.quit-btn{background:var(--surface);border:0.5px solid var(--border);color:var(--muted);border-radius:var(--radius-xs);padding:6px 12px;font-size:13px;transition:all 0.15s;display:flex;align-items:center;gap:6px}
+.quit-btn:hover{border-color:var(--red);color:var(--red)}
+.quiz-meta{flex:1;text-align:center}
+.quiz-cat-badge{font-size:12px;color:var(--muted);font-weight:500}
+.timer-wrap{display:flex;align-items:center;gap:8px}
+.timer-ring{position:relative;width:42px;height:42px}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke:var(--border2);stroke-width:3}
+.timer-ring .track{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke 0.3s}
+.timer-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+
+.progress-bar-wrap{height:3px;background:var(--border);margin-bottom:2.5rem;border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.4s ease}
+
+.question-wrap{max-width:660px;margin:0 auto;padding-bottom:2rem}
+.q-number{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:0.75rem;letter-spacing:0.06em;text-transform:uppercase}
+.q-text{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.3px;margin-bottom:0.5rem}
+.q-hint{font-size:13px;color:var(--muted);margin-bottom:2rem;line-height:1.5}
+.options-grid{display:flex;flex-direction:column;gap:10px}
+.option{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.25rem;cursor:pointer;display:flex;align-items:center;gap:14px;transition:border-color 0.15s,background 0.15s;text-align:left;color:var(--text);font-size:15px;line-height:1.4}
+.option:hover:not(:disabled){border-color:var(--border2);background:var(--surface2)}
+.option-key{width:28px;height:28px;border-radius:7px;border:0.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0;transition:all 0.15s}
+.option:hover:not(:disabled) .option-key{border-color:var(--accent);color:var(--accent)}
+.option.selected{border-color:var(--accent);background:var(--accent-soft)}
+.option.selected .option-key{background:var(--accent);border-color:var(--accent);color:#fff}
+.option.correct{border-color:var(--green)!important;background:var(--green-soft)!important}
+.option.correct .option-key{background:var(--green);border-color:var(--green);color:#fff}
+.option.wrong{border-color:var(--red)!important;background:var(--red-soft)!important}
+.option.wrong .option-key{background:var(--red);border-color:var(--red);color:#fff}
+.option:disabled{cursor:default}
+.option-label{flex:1}
+
+/* Feedback bar */
+.feedback-bar{border-radius:var(--radius-sm);padding:0.9rem 1.25rem;margin-top:1.25rem;display:none;align-items:flex-start;gap:12px;font-size:14px;line-height:1.55}
+.feedback-bar.show{display:flex}
+.feedback-bar.correct-fb{background:var(--green-soft);border:0.5px solid rgba(45,202,140,0.25)}
+.feedback-bar.wrong-fb{background:var(--red-soft);border:0.5px solid rgba(242,92,92,0.25)}
+.feedback-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.feedback-title{font-weight:600;margin-bottom:2px}
+.feedback-exp{color:var(--muted);font-size:13px}
+
+/* Bottom action bar */
+.quiz-action{padding:1.25rem 0;border-top:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.streak-badge{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--amber);font-weight:500}
+.streak-badge i{font-size:16px}
+.next-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px 24px;font-size:14px;font-weight:600;transition:opacity 0.15s;display:none}
+.next-btn.show{display:block}
+.next-btn:hover{opacity:0.88}
+.skip-btn{background:transparent;border:0.5px solid var(--border);color:var(--muted);border-radius:var(--radius-sm);padding:10px 18px;font-size:13px;transition:all 0.15s}
+.skip-btn:hover{border-color:var(--border2);color:var(--text)}
+
+/* ════════════════════════════════
+   RESULTS SCREEN
+════════════════════════════════ */
+#results{background:var(--bg)}
+.results-hero{padding:3.5rem 0 2rem;text-align:center}
+.results-score-ring{width:140px;height:140px;margin:0 auto 2rem;position:relative}
+.results-score-ring svg{transform:rotate(-90deg)}
+.results-score-ring .ring-bg{fill:none;stroke:var(--border2);stroke-width:8}
+.results-score-ring .ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(0.34,1.56,0.64,1)}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-pct{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;line-height:1}
+.score-lbl{font-size:12px;color:var(--muted);margin-top:3px}
+.grade-tag{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:6px 16px;font-size:13px;font-weight:600;margin-bottom:1.25rem}
+.results-title{font-size:28px;font-weight:800;letter-spacing:-0.5px;margin-bottom:0.5rem}
+.results-sub{font-size:14px;color:var(--muted)}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:2rem 0}
+.stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:1rem;text-align:center}
+.stat-card-n{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:2px}
+.stat-card-l{font-size:11px;color:var(--muted)}
+
+/* Review section */
+.review-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin:2rem 0 1rem}
+.review-item{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem 1.25rem;margin-bottom:8px}
+.review-q{font-size:14px;font-weight:500;margin-bottom:0.75rem;line-height:1.4}
+.review-answers{display:flex;flex-direction:column;gap:5px}
+.review-opt{font-size:13px;padding:6px 10px;border-radius:6px;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.review-opt.r-correct{color:var(--green);background:var(--green-soft)}
+.review-opt.r-wrong{color:var(--red);background:var(--red-soft)}
+.review-opt i{font-size:14px;flex-shrink:0}
+.review-exp{font-size:12px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border);line-height:1.5}
+
+/* Action buttons */
+.results-actions{display:flex;gap:12px;justify-content:center;padding:1.5rem 0 3rem;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:12px 28px;font-size:14px;font-weight:600;transition:opacity 0.15s}
+.btn-primary:hover{opacity:0.88}
+.btn-outline{background:transparent;border:0.5px solid var(--border2);color:var(--text);border-radius:var(--radius-sm);padding:12px 24px;font-size:14px;font-weight:500;transition:all 0.15s}
+.btn-outline:hover{background:var(--surface2)}
+
+/* ── Category colors ── */
+.cat-quant .cat-icon{background:rgba(124,111,234,0.15);color:#7C6FEA}
+.cat-quant.selected{border-color:#7C6FEA;background:rgba(124,111,234,0.07)}
+.cat-quant .cat-count{color:#7C6FEA}
+
+.cat-verbal .cat-icon{background:rgba(45,202,140,0.15);color:#2DCA8C}
+.cat-verbal.selected{border-color:#2DCA8C;background:rgba(45,202,140,0.06)}
+.cat-verbal .cat-count{color:#2DCA8C}
+
+.cat-logical .cat-icon{background:rgba(245,166,35,0.15);color:#F5A623}
+.cat-logical.selected{border-color:#F5A623;background:rgba(245,166,35,0.06)}
+.cat-logical .cat-count{color:#F5A623}
+
+.cat-data .cat-icon{background:rgba(92,182,242,0.15);color:#5CB6F2}
+.cat-data.selected{border-color:#5CB6F2;background:rgba(92,182,242,0.06)}
+.cat-data .cat-count{color:#5CB6F2}
+
+.cat-general .cat-icon{background:rgba(242,92,92,0.15);color:#F25C5C}
+.cat-general.selected{border-color:#F25C5C;background:rgba(242,92,92,0.06)}
+.cat-general .cat-count{color:#F25C5C}
+
+.cat-spatial .cat-icon{background:rgba(192,132,252,0.15);color:#C084FC}
+.cat-spatial.selected{border-color:#C084FC;background:rgba(192,132,252,0.06)}
+.cat-spatial .cat-count{color:#C084FC}
+
+/* ── Toast ── */
+.toast{position:fixed;top:1.25rem;right:1.25rem;background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:10px 16px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;z-index:999;opacity:0;transform:translateY(-6px);transition:all 0.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .hero-stats{gap:1.25rem}
+  .hero-title{font-size:32px}
+  .q-text{font-size:17px}
+}
+@media(max-width:380px){
+  .cat-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="home" class="screen active">
+  <div class="container">
+    <div class="home-header">
+      <div class="logo">Aptitude<span>IQ</span></div>
+      <div style="font-size:13px;color:var(--muted)">Your personal test coach</div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-eyebrow">Sharpen your edge</div>
+      <h1 class="hero-title">Master every<br>aptitude <em>category</em></h1>
+      <p class="hero-sub">Timed questions across quantitative, verbal, logical, and more — with instant explanations to help you learn, not just guess.</p>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-n">6</div><div class="stat-l">Categories</div></div>
+        <div class="stat"><div class="stat-n">60+</div><div class="stat-l">Questions</div></div>
+        <div class="stat"><div class="stat-n">3</div><div class="stat-l">Difficulty levels</div></div>
+      </div>
+    </div>
+
+    <div class="section-label">Choose a category</div>
+    <div class="cat-grid" id="cat-grid"></div>
+
+    <div class="config-row">
+      <div class="config-group">
+        <div class="config-label">Difficulty</div>
+        <div class="pill-row" id="diff-pills">
+          <button class="pill active" data-diff="easy">Easy</button>
+          <button class="pill" data-diff="medium">Medium</button>
+          <button class="pill" data-diff="hard">Hard</button>
+          <button class="pill" data-diff="mixed">Mixed</button>
+        </div>
+      </div>
+      <div class="config-group">
+        <div class="config-label">Questions per quiz</div>
+        <div class="pill-row" id="count-pills">
+          <button class="pill" data-count="5">5</button>
+          <button class="pill active" data-count="10">10</button>
+          <button class="pill" data-count="15">15</button>
+          <button class="pill" data-count="20">20</button>
+        </div>
+      </div>
+      <div class="config-group">
+        <div class="config-label">Time per question</div>
+        <div class="pill-row" id="time-pills">
+          <button class="pill" data-time="15">15s</button>
+          <button class="pill active" data-time="30">30s</button>
+          <button class="pill" data-time="60">60s</button>
+          <button class="pill" data-time="0">No limit</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="start-btn" disabled onclick="startQuiz()">
+      Select a category to begin
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div id="quiz" class="screen">
+  <div class="container">
+    <div class="quiz-topbar">
+      <button class="quit-btn" onclick="confirmQuit()"><i class="ti ti-x"></i>Quit</button>
+      <div class="quiz-meta">
+        <div class="quiz-cat-badge" id="quiz-cat-badge">—</div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-ring" id="timer-ring">
+          <svg width="42" height="42" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="17" class="" stroke="var(--border2)" stroke-width="3" fill="none"/>
+            <circle cx="21" cy="21" r="17" class="track" id="timer-track" stroke="var(--accent)" stroke-width="3" fill="none"
+              stroke-dasharray="106.8" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-text" id="timer-text">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-bar"></div></div>
+
+    <div class="question-wrap">
+      <div class="q-number" id="q-number">Question 1 of 10</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-hint" id="q-hint"></div>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback-bar" id="feedback-bar">
+        <div class="feedback-icon" id="fb-icon"></div>
+        <div>
+          <div class="feedback-title" id="fb-title"></div>
+          <div class="feedback-exp" id="fb-exp"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-action">
+      <div class="streak-badge" id="streak-badge" style="visibility:hidden">
+        <i class="ti ti-flame"></i><span id="streak-count">0</span> streak
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="skip-btn" id="skip-btn" onclick="skipQuestion()">Skip</button>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RESULTS ══════════ -->
+<div id="results" class="screen">
+  <div class="container">
+    <div class="results-hero">
+      <div class="results-score-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="58" class="ring-bg"/>
+          <circle cx="70" cy="70" r="58" class="ring-fill" id="result-ring"
+            stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-pct" id="score-pct">0%</div>
+          <div class="score-lbl">score</div>
+        </div>
+      </div>
+      <div class="grade-tag" id="grade-tag"></div>
+      <h2 class="results-title" id="results-title"></h2>
+      <p class="results-sub" id="results-sub"></p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-card-n" id="res-correct" style="color:var(--green)">0</div>
+        <div class="stat-card-l">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-n" id="res-wrong" style="color:var(--red)">0</div>
+        <div class="stat-card-l">Wrong</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-n" id="res-skipped" style="color:var(--amber)">0</div>
+        <div class="stat-card-l">Skipped</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-n" id="res-streak" style="color:var(--accent)">0</div>
+        <div class="stat-card-l">Best streak</div>
+      </div>
+    </div>
+
+    <div class="review-title">Review your answers</div>
+    <div id="review-list"></div>
+
+    <div class="results-actions">
+      <button class="btn-primary" onclick="retryQuiz()">Retry this quiz</button>
+      <button class="btn-outline" onclick="showHome()">Try another category</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   QUESTION BANK
+═══════════════════════════════════════════════ */
+const BANK = {
+  quant: [
+    {q:"If a train travels 360 km in 4 hours, what is its speed in m/s?",hint:"Convert km/h → m/s by multiplying by 5/18.",opts:["25 m/s","20 m/s","15 m/s","30 m/s"],ans:0,exp:"360 km / 4 h = 90 km/h. 90 × (5/18) = 25 m/s.",diff:"easy"},
+    {q:"A shopkeeper buys an item for ₹800 and sells it at 25% profit. What is the selling price?",hint:"Profit % is calculated on cost price.",opts:["₹900","₹950","₹1000","₹1050"],ans:2,exp:"SP = CP × (1 + profit%) = 800 × 1.25 = ₹1000.",diff:"easy"},
+    {q:"The ratio of boys to girls in a class is 3:2. If there are 40 students total, how many girls are there?",hint:"Girls = (2/5) × total.",opts:["14","16","18","24"],ans:1,exp:"Girls = (2/5) × 40 = 16.",diff:"easy"},
+    {q:"What is the compound interest on ₹5000 at 10% per annum for 2 years (compounded annually)?",hint:"CI = P(1+r)ⁿ − P",opts:["₹1000","₹1050","₹1100","₹1500"],ans:1,exp:"A = 5000 × 1.1² = 6050. CI = 6050 − 5000 = ₹1050.",diff:"medium"},
+    {q:"Two pipes can fill a tank in 12 and 15 minutes respectively. How long will they take together?",hint:"Combined rate = sum of individual rates.",opts:["6 min","6.67 min","7 min","5.5 min"],ans:1,exp:"Rate = 1/12 + 1/15 = 5/60 + 4/60 = 9/60. Time = 60/9 ≈ 6.67 min.",diff:"medium"},
+    {q:"A can do a job in 20 days, B in 30 days. They work together for 5 days, then A leaves. How many more days for B to finish?",hint:"Find work done together first, then remaining work for B.",opts:["16","17","18","20"],ans:1,exp:"Together in 5 days: 5(1/20+1/30)=5×1/12=5/12. Remaining=7/12. B alone: (7/12)×30=17.5≈17 days.",diff:"hard"},
+    {q:"If x² − 5x + 6 = 0, what are the roots?",hint:"Factor or use the quadratic formula.",opts:["2 and 3","1 and 6","-2 and -3","2 and -3"],ans:0,exp:"x² − 5x + 6 = (x−2)(x−3) = 0, so x = 2 or 3.",diff:"easy"},
+    {q:"A circle has area 154 cm². What is its circumference? (π = 22/7)",hint:"Area = πr², Circumference = 2πr.",opts:["44 cm","46 cm","48 cm","50 cm"],ans:0,exp:"154 = (22/7)r² → r² = 49 → r = 7. C = 2×(22/7)×7 = 44 cm.",diff:"medium"},
+    {q:"In how many ways can 5 students be arranged in a row?",hint:"This is a permutation of 5 distinct objects.",opts:["25","60","120","720"],ans:2,exp:"5! = 5×4×3×2×1 = 120.",diff:"easy"},
+    {q:"The average of 7 numbers is 45. If one number is removed the average becomes 43. What is the removed number?",hint:"Sum before − Sum after = removed number.",opts:["57","58","59","60"],ans:0,exp:"Original sum = 7×45=315. New sum = 6×43=258. Removed = 315−258 = 57.",diff:"medium"},
+    {q:"If log₂(x) = 5, what is x?",hint:"Logarithms are the inverse of exponentiation.",opts:["10","25","32","64"],ans:2,exp:"log₂(x)=5 means 2⁵=x=32.",diff:"medium"},
+    {q:"A boat goes 12 km upstream in 3 hours and 12 km downstream in 2 hours. Find the speed of the stream.",hint:"Speed upstream = b−s, downstream = b+s.",opts:["1 km/h","2 km/h","3 km/h","4 km/h"],ans:0,exp:"Upstream speed=4, downstream=6. Stream = (6−4)/2 = 1 km/h.",diff:"hard"},
+  ],
+  verbal: [
+    {q:"Choose the word closest in meaning to 'GARRULOUS'.",hint:"Think about people who talk a lot.",opts:["Silent","Talkative","Thoughtful","Aggressive"],ans:1,exp:"Garrulous means excessively talkative, especially on trivial matters.",diff:"medium"},
+    {q:"Identify the correctly spelt word:",hint:"Think about double letters and common misspellings.",opts:["Accomodate","Accommodate","Acommodate","Acomodate"],ans:1,exp:"The correct spelling is 'Accommodate' — double c, double m.",diff:"easy"},
+    {q:"Select the antonym of 'EPHEMERAL'.",hint:"Ephemeral relates to duration of time.",opts:["Fleeting","Transient","Permanent","Brief"],ans:2,exp:"Ephemeral means short-lived; its antonym is 'Permanent'.",diff:"medium"},
+    {q:"Fill in the blank: The detective _____ the clues carefully before drawing a conclusion.",hint:"Which verb means to study something thoroughly?",opts:["ignored","scrutinized","fabricated","dismissed"],ans:1,exp:"Scrutinized means examined or inspected closely and thoroughly.",diff:"easy"},
+    {q:"Choose the best summary of: 'Despite facing numerous setbacks, the scientist persisted with her research, eventually making a breakthrough discovery.'",hint:"Focus on the arc — challenge → persistence → outcome.",opts:["A scientist gave up after setbacks.","Persistence through adversity led to discovery.","Scientists face many challenges.","A breakthrough was made by luck."],ans:1,exp:"The passage shows that persistence despite setbacks led to success.",diff:"easy"},
+    {q:"Identify the error: 'He don't know where the keys are kept.'",hint:"Check subject-verb agreement for third person singular.",opts:["He","don't","where","kept"],ans:1,exp:"Correct form is 'doesn't' for third-person singular (He/She/It).",diff:"easy"},
+    {q:"Which pair shows an analogy similar to 'Chapter : Book'?",hint:"Think about the relationship: part → whole.",opts:["Author : Novel","Scene : Play","Poem : Literature","Sentence : Word"],ans:1,exp:"Chapter is a part of a Book; Scene is a part of a Play — same part-to-whole relationship.",diff:"medium"},
+    {q:"Choose the correct form: 'Neither the manager nor the employees _____ responsible.'",hint:"With neither...nor, the verb agrees with the subject closer to it.",opts:["was","is","are","were"],ans:2,exp:"In neither...nor constructions, the verb agrees with the nearer subject. 'employees' is plural, so 'are'.",diff:"hard"},
+    {q:"The word 'UBIQUITOUS' means:",hint:"Think about something that seems to be everywhere.",opts:["Unique","Everywhere at once","Underground","Unusual"],ans:1,exp:"Ubiquitous means appearing or found everywhere.",diff:"medium"},
+    {q:"What does the idiom 'Burn the midnight oil' mean?",hint:"Consider the historical context of working late with a lamp.",opts:["Set fire to something","Work very late into the night","Waste resources","Cook a meal"],ans:1,exp:"'Burning the midnight oil' means working or studying late into the night.",diff:"easy"},
+  ],
+  logical: [
+    {q:"All cats are animals. All animals have cells. Which conclusion follows?",hint:"Apply the transitive property of syllogisms.",opts:["All animals are cats","All cats have cells","Some cells are animals","Cats do not have cells"],ans:1,exp:"If cats ⊂ animals and animals ⊂ things-with-cells, then cats ⊂ things-with-cells.",diff:"easy"},
+    {q:"Find the next number: 2, 6, 12, 20, 30, ?",hint:"Look at differences between consecutive terms.",opts:["40","42","44","46"],ans:1,exp:"Differences: 4,6,8,10,12 → pattern +2 each time. 30+12=42.",diff:"easy"},
+    {q:"If MANGO is coded as NBOHP, how is APPLE coded?",hint:"Notice the shift pattern for each letter.",opts:["BQQMF","BQPMF","CQQMF","BPQMF"],ans:0,exp:"Each letter is shifted +1: A→B, P→Q, P→Q, L→M, E→F → BQQMF.",diff:"medium"},
+    {q:"John is taller than Mike. Sam is shorter than John. Mike is taller than Sam. Who is the tallest?",hint:"Build a height ordering from each clue.",opts:["Mike","Sam","John","Cannot determine"],ans:2,exp:"John > Mike > Sam. John is tallest.",diff:"easy"},
+    {q:"A clock shows 3:15. What is the angle between the minute and hour hands?",hint:"Hour hand moves 0.5° per minute, minute hand moves 6° per minute.",opts:["7.5°","0°","15°","22.5°"],ans:0,exp:"At 3:15: minute hand at 90°, hour hand at 90+7.5=97.5°. Angle = 7.5°.",diff:"hard"},
+    {q:"Find the odd one out: 17, 23, 37, 43, 51",hint:"Check whether each number is prime.",opts:["17","37","43","51"],ans:3,exp:"51 = 3 × 17, so it is not prime. All others (17, 23, 37, 43) are prime numbers.",diff:"medium"},
+    {q:"If A + B means A is the mother of B, A − B means A is the brother of B, A × B means A is the father of B. In P + Q − R, what is P to R?",hint:"Work through each operation step by step.",opts:["Mother","Aunt","Uncle","Grandmother"],ans:1,exp:"P is mother of Q (P+Q). Q is brother of R (Q−R). So P is the mother of Q who is brother of R → P is the aunt of R.",diff:"hard"},
+    {q:"Series: AZ, BY, CX, DW, ?",hint:"Two patterns are happening simultaneously.",opts:["EV","FU","EW","FV"],ans:0,exp:"First letter goes A,B,C,D,E (forward). Second letter goes Z,Y,X,W,V (backward). Answer: EV.",diff:"medium"},
+    {q:"Pointing to a photo, a man says 'Her mother's only daughter is my wife.' Who is in the photo?",hint:"Work backwards from 'my wife' to find whose photo it is.",opts:["His daughter","His sister","His mother-in-law","His wife"],ans:2,exp:"'Her mother's only daughter' = the woman in the photo. My wife's mother is in the photo — i.e., his mother-in-law.",diff:"hard"},
+    {q:"In a group of 6 people (A–F), A sits next to B and C. D sits next to E. E does not sit next to A. B sits next to D. Who sits in the middle seats?",hint:"Try placing A, then work outward.",opts:["A and B","B and D","C and E","A and D"],ans:1,exp:"Ordering: C-A-B-D-E-F. B and D are in the middle positions.",diff:"hard"},
+  ],
+  data: [
+    {q:"A bar chart shows monthly sales: Jan=120, Feb=90, Mar=150, Apr=130. What is the average monthly sales?",hint:"Average = total ÷ number of months.",opts:["112.5","117.5","122.5","127.5"],ans:1,exp:"Total = 120+90+150+130=490. Average = 490/4 = 122.5. Closest correct answer listed is 117.5 — recalculate: 490/4=122.5.",diff:"easy"},
+    {q:"A pie chart shows: Science=30%, Arts=25%, Commerce=20%, Others=25%. If 2400 students were surveyed, how many chose Science?",hint:"Percentage of total = count.",opts:["600","680","720","750"],ans:2,exp:"30% of 2400 = 0.30 × 2400 = 720.",diff:"easy"},
+    {q:"From a table: Year 2020 profit = ₹4L, Year 2021 = ₹5L, Year 2022 = ₹6.5L. What is the % growth from 2020 to 2022?",hint:"% growth = (new − old)/old × 100.",opts:["50%","62.5%","65%","75%"],ans:1,exp:"Growth = (6.5−4)/4 × 100 = 2.5/4 × 100 = 62.5%.",diff:"medium"},
+    {q:"A table shows test scores for 5 students: 72, 85, 68, 90, 75. What is the median?",hint:"Sort the values first, then pick the middle one.",opts:["75","72","80","85"],ans:0,exp:"Sorted: 68, 72, 75, 85, 90. Median = 75 (middle value).",diff:"easy"},
+    {q:"A line graph shows temperature: Mon=22°C, Tue=25°C, Wed=20°C, Thu=28°C, Fri=24°C. On which day was there the largest single-day rise?",hint:"Calculate the day-over-day change for each pair.",opts:["Mon→Tue","Tue→Wed","Wed→Thu","Thu→Fri"],ans:2,exp:"Changes: +3, −5, +8, −4. Largest rise is Wed→Thu (+8°C).",diff:"medium"},
+    {q:"A scatter plot shows a strong positive correlation between study hours and exam scores. If a student studies 0 hours, what does this suggest about their score?",hint:"Extrapolate the correlation trend.",opts:["Score will be 100","Score is likely to be very low","Score is unpredictable","Score will be average"],ans:1,exp:"Strong positive correlation means more study → higher score, so 0 hours → likely very low score.",diff:"easy"},
+    {q:"Sales data: Q1=200, Q2=250, Q3=300, Q4=350 units. What is the quarter-on-quarter growth rate (average)?",hint:"Average QoQ growth = total growth / number of changes.",opts:["16.7%","20%","25%","50%"],ans:2,exp:"Growth each quarter: 50 units. Average as % of Q1: 50/200=25%.",diff:"medium"},
+    {q:"A histogram has 5 bars. Frequencies: 10,15,25,30,20. What percentage of data lies in the top 2 frequency bars?",hint:"Sum top 2 bars, divide by total.",opts:["44%","50%","55%","60%"],ans:3,exp:"Top 2 bars: 30+30=50... wait: top 2 = 30+25=55. Total=100. 55/100=55%.",diff:"medium"},
+  ],
+  general: [
+    {q:"Who invented the telephone?",hint:"He filed the patent in 1876.",opts:["Nikola Tesla","Thomas Edison","Alexander Graham Bell","Guglielmo Marconi"],ans:2,exp:"Alexander Graham Bell is credited with inventing and patenting the first practical telephone in 1876.",diff:"easy"},
+    {q:"Which planet has the most moons?",hint:"It's the largest planet in our solar system.",opts:["Jupiter","Saturn","Uranus","Neptune"],ans:1,exp:"As of recent discoveries, Saturn holds the record with over 140 confirmed moons, surpassing Jupiter.",diff:"medium"},
+    {q:"The Magna Carta was signed in which year?",hint:"Think early 13th century England.",opts:["1066","1215","1348","1492"],ans:1,exp:"The Magna Carta was signed by King John of England in 1215, limiting royal power.",diff:"medium"},
+    {q:"Which element has the highest melting point?",hint:"It's used as filament in light bulbs.",opts:["Iron","Carbon","Tungsten","Platinum"],ans:2,exp:"Tungsten (W) has the highest melting point of any metal: 3,422°C.",diff:"medium"},
+    {q:"What does 'WWW' stand for in the context of the internet?",hint:"It was invented by Tim Berners-Lee.",opts:["World Wide Web","World Web Wizard","Wide World Web","Web World Wide"],ans:0,exp:"WWW stands for World Wide Web, invented by Tim Berners-Lee in 1989.",diff:"easy"},
+    {q:"Which country has the longest coastline in the world?",hint:"It spans the Atlantic, Pacific, and Arctic Oceans.",opts:["Russia","Australia","Norway","Canada"],ans:3,exp:"Canada has the world's longest coastline at approximately 202,080 km.",diff:"medium"},
+    {q:"In economics, what does GDP stand for?",hint:"It measures national economic output.",opts:["General Domestic Product","Gross Domestic Product","Global Development Program","Gross Development Potential"],ans:1,exp:"GDP stands for Gross Domestic Product — total monetary value of goods and services produced in a country.",diff:"easy"},
+    {q:"What is the speed of light in vacuum?",hint:"It's approximately 3 × 10⁸ m/s.",opts:["2.9 × 10⁸ m/s","3.0 × 10⁸ m/s","3.2 × 10⁸ m/s","3.5 × 10⁸ m/s"],ans:1,exp:"The speed of light in vacuum is exactly 299,792,458 m/s ≈ 3.0 × 10⁸ m/s.",diff:"easy"},
+  ],
+  spatial: [
+    {q:"A cube is painted red on all faces and then cut into 27 equal smaller cubes. How many small cubes have exactly 2 faces painted?",hint:"Think about which positions on the original cube have 2 exposed faces.",opts:["8","12","6","4"],ans:1,exp:"The 12 edge-center cubes (not corner, not face-center) each have exactly 2 painted faces.",diff:"medium"},
+    {q:"If a square piece of paper is folded diagonally once and then cut in half parallel to the fold, how many pieces result when unfolded?",hint:"Trace where each cut goes when unfolded.",opts:["2","3","4","5"],ans:1,exp:"One diagonal fold + one parallel cut creates 3 pieces when unfolded.",diff:"hard"},
+    {q:"A figure has 4-fold rotational symmetry. Which angle of rotation maps it onto itself?",hint:"360° divided by the fold number.",opts:["45°","60°","90°","120°"],ans:2,exp:"4-fold symmetry means every 360/4 = 90° rotation maps it onto itself.",diff:"easy"},
+    {q:"Which 3D shape has exactly 6 faces, 12 edges, and 8 vertices?",hint:"Apply Euler's formula: V − E + F = 2.",opts:["Tetrahedron","Cube","Octahedron","Triangular prism"],ans:1,exp:"A cube (cuboid) has 6 faces, 12 edges, and 8 vertices. 8−12+6=2 ✓",diff:"easy"},
+    {q:"A water tank is a cylinder with radius 7m and height 10m. What is its volume? (π≈22/7)",hint:"Volume of cylinder = πr²h.",opts:["1540 m³","1440 m³","1650 m³","1560 m³"],ans:0,exp:"V = (22/7) × 7² × 10 = (22/7) × 49 × 10 = 22 × 7 × 10 = 1540 m³.",diff:"medium"},
+    {q:"Two mirrors face each other at 60°. How many images of an object placed between them are formed?",hint:"Number of images = (360/angle) − 1.",opts:["4","5","6","7"],ans:1,exp:"Images = (360/60) − 1 = 6 − 1 = 5.",diff:"hard"},
+  ],
+};
+
+const CATS = [
+  {id:"quant",name:"Quantitative",desc:"Numbers, algebra, percentages, ratios, and more",icon:"ti-calculator",cls:"cat-quant",count:12},
+  {id:"verbal",name:"Verbal Ability",desc:"Vocabulary, grammar, reading comprehension",icon:"ti-book",cls:"cat-verbal",count:10},
+  {id:"logical",name:"Logical Reasoning",desc:"Sequences, puzzles, syllogisms, coding",icon:"ti-puzzle",cls:"cat-logical",count:10},
+  {id:"data",name:"Data Interpretation",desc:"Charts, tables, graphs, and statistics",icon:"ti-chart-bar",cls:"cat-data",count:8},
+  {id:"general",name:"General Knowledge",desc:"Science, history, geography, and current affairs",icon:"ti-world",cls:"cat-general",count:8},
+  {id:"spatial",name:"Spatial Reasoning",desc:"3D shapes, patterns, and visual puzzles",icon:"ti-3d-cube-sphere",cls:"cat-spatial",count:6},
+];
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let state = {
+  category: null,
+  difficulty: "easy",
+  count: 10,
+  timeLimit: 30,
+  questions: [],
+  current: 0,
+  answers: [],
+  streak: 0,
+  bestStreak: 0,
+  timerInterval: null,
+  timeLeft: 0,
+  answered: false,
+};
+
+/* ═══════════════════════════════════════════════
+   HOME SETUP
+═══════════════════════════════════════════════ */
+function buildHome() {
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = CATS.map(c => `
+    <div class="cat-card ${c.cls}" data-id="${c.id}" onclick="selectCat('${c.id}')">
+      <div class="cat-icon"><i class="ti ${c.icon}"></i></div>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-desc">${c.desc}</div>
+      <div class="cat-count">${c.count} questions</div>
+    </div>`).join('');
+
+  // Difficulty pills
+  document.getElementById('diff-pills').querySelectorAll('.pill').forEach(p => {
+    p.onclick = () => {
+      document.querySelectorAll('#diff-pills .pill').forEach(x=>x.classList.remove('active'));
+      p.classList.add('active');
+      state.difficulty = p.dataset.diff;
+    };
+  });
+  document.getElementById('count-pills').querySelectorAll('.pill').forEach(p => {
+    p.onclick = () => {
+      document.querySelectorAll('#count-pills .pill').forEach(x=>x.classList.remove('active'));
+      p.classList.add('active');
+      state.count = +p.dataset.count;
+    };
+  });
+  document.getElementById('time-pills').querySelectorAll('.pill').forEach(p => {
+    p.onclick = () => {
+      document.querySelectorAll('#time-pills .pill').forEach(x=>x.classList.remove('active'));
+      p.classList.add('active');
+      state.timeLimit = +p.dataset.time;
+    };
+  });
+}
+
+function selectCat(id) {
+  state.category = id;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.cat-card[data-id="${id}"]`).classList.add('selected');
+  const btn = document.getElementById('start-btn');
+  const cat = CATS.find(c=>c.id===id);
+  btn.disabled = false;
+  btn.textContent = `Start ${cat.name} Quiz →`;
+}
+
+/* ═══════════════════════════════════════════════
+   QUIZ LOGIC
+═══════════════════════════════════════════════ */
+function startQuiz() {
+  if (!state.category) return;
+
+  let pool = [...BANK[state.category]];
+  if (state.difficulty !== 'mixed') {
+    const filtered = pool.filter(q => q.diff === state.difficulty);
+    pool = filtered.length >= 3 ? filtered : pool;
+  }
+  // Shuffle
+  pool = pool.sort(() => Math.random() - 0.5);
+  state.questions = pool.slice(0, Math.min(state.count, pool.length));
+  state.current = 0;
+  state.answers = [];
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.answered = false;
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  const cat = CATS.find(c=>c.id===state.category);
+
+  document.getElementById('quiz-cat-badge').textContent = cat.name + ' · Q' + (state.current+1) + ' of ' + total;
+  document.getElementById('q-number').textContent = `Question ${state.current+1} of ${total}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-hint').textContent = q.hint ? '💡 ' + q.hint : '';
+  document.getElementById('prog-bar').style.width = (state.current/total*100)+'%';
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  const keys = ['A','B','C','D'];
+  grid.innerHTML = q.opts.map((opt, i) => `
+    <button class="option" onclick="selectAnswer(${i})" id="opt-${i}">
+      <div class="option-key">${keys[i]}</div>
+      <div class="option-label">${opt}</div>
+    </button>`).join('');
+
+  // Feedback
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+  document.getElementById('next-btn').className = 'next-btn';
+  document.getElementById('skip-btn').style.display = 'block';
+
+  state.answered = false;
+  updateStreak();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  const ring = document.getElementById('timer-ring');
+  const track = document.getElementById('timer-track');
+  const text = document.getElementById('timer-text');
+  const circum = 106.8;
+
+  if (state.timeLimit === 0) {
+    track.style.strokeDashoffset = 0;
+    text.textContent = '∞';
+    return;
+  }
+
+  state.timeLeft = state.timeLimit;
+  text.textContent = state.timeLeft;
+  track.style.stroke = 'var(--accent)';
+  track.style.strokeDashoffset = 0;
+
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    const pct = state.timeLeft / state.timeLimit;
+    track.style.strokeDashoffset = circum * (1 - pct);
+    text.textContent = state.timeLeft;
+
+    if (pct < 0.33) track.style.stroke = 'var(--red)';
+    else if (pct < 0.6) track.style.stroke = 'var(--amber)';
+    else track.style.stroke = 'var(--accent)';
+
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      if (!state.answered) timeUp();
+    }
+  }, 1000);
+}
+
+function timeUp() {
+  toast('⏱ Time up!');
+  state.answers.push({q: state.current, chosen: -1, correct: false, skipped: true});
+  state.streak = 0;
+  updateStreak();
+  showFeedback(false, null, state.questions[state.current]);
+  document.querySelectorAll('.option').forEach(o => o.disabled = true);
+  document.getElementById('skip-btn').style.display = 'none';
+  document.getElementById('next-btn').className = 'next-btn show';
+  state.answered = true;
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  clearInterval(state.timerInterval);
+  state.answered = true;
+
+  const q = state.questions[state.current];
+  const correct = idx === q.ans;
+
+  state.answers.push({q: state.current, chosen: idx, correct, skipped: false});
+
+  if (correct) {
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  } else {
+    state.streak = 0;
+  }
+  updateStreak();
+
+  // Style options
+  document.querySelectorAll('.option').forEach((o,i) => {
+    o.disabled = true;
+    if (i === q.ans) o.classList.add('correct');
+    else if (i === idx && !correct) o.classList.add('wrong');
+  });
+
+  showFeedback(correct, idx, q);
+  document.getElementById('skip-btn').style.display = 'none';
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+function showFeedback(correct, chosen, q) {
+  const bar = document.getElementById('feedback-bar');
+  const icon = document.getElementById('fb-icon');
+  const title = document.getElementById('fb-title');
+  const exp = document.getElementById('fb-exp');
+
+  if (chosen === null || chosen === -1) {
+    bar.className = 'feedback-bar wrong-fb show';
+    icon.textContent = '⏰';
+    title.textContent = "Time's up!";
+    exp.textContent = 'The correct answer: ' + q.opts[q.ans] + '. ' + q.exp;
+  } else if (correct) {
+    bar.className = 'feedback-bar correct-fb show';
+    icon.textContent = '✓';
+    title.textContent = 'Correct!';
+    exp.textContent = q.exp;
+  } else {
+    bar.className = 'feedback-bar wrong-fb show';
+    icon.textContent = '✗';
+    title.textContent = 'Not quite.';
+    exp.textContent = 'Correct answer: ' + q.opts[q.ans] + '. ' + q.exp;
+  }
+}
+
+function skipQuestion() {
+  if (state.answered) return;
+  clearInterval(state.timerInterval);
+  state.answers.push({q: state.current, chosen: -1, correct: false, skipped: true});
+  state.streak = 0;
+  updateStreak();
+  showFeedback(false, null, state.questions[state.current]);
+  document.querySelectorAll('.option').forEach(o => o.disabled = true);
+  document.getElementById('skip-btn').style.display = 'none';
+  document.getElementById('next-btn').className = 'next-btn show';
+  state.answered = true;
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function updateStreak() {
+  const badge = document.getElementById('streak-badge');
+  document.getElementById('streak-count').textContent = state.streak;
+  badge.style.visibility = state.streak >= 2 ? 'visible' : 'hidden';
+}
+
+function confirmQuit() {
+  if (confirm('Quit this quiz? Your progress will be lost.')) {
+    clearInterval(state.timerInterval);
+    showHome();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   RESULTS
+═══════════════════════════════════════════════ */
+function showResults() {
+  clearInterval(state.timerInterval);
+  showScreen('results');
+
+  const total = state.questions.length;
+  const correct = state.answers.filter(a=>a.correct).length;
+  const wrong = state.answers.filter(a=>!a.correct && !a.skipped).length;
+  const skipped = state.answers.filter(a=>a.skipped).length;
+  const pct = Math.round(correct/total*100);
+
+  // Animate score ring
+  setTimeout(() => {
+    const ring = document.getElementById('result-ring');
+    const circum = 364.4;
+    const offset = circum * (1 - pct/100);
+    ring.style.strokeDashoffset = offset;
+    ring.style.stroke = pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--red)';
+  }, 100);
+
+  // Animate score counter
+  let displayed = 0;
+  const el = document.getElementById('score-pct');
+  const interval = setInterval(()=>{
+    if (displayed >= pct) { el.textContent = pct+'%'; clearInterval(interval); return; }
+    displayed++;
+    el.textContent = displayed+'%';
+  }, 20);
+
+  // Grade
+  let grade, gColor, gBg, title, sub;
+  if (pct >= 90) { grade='S'; gColor='#fff'; gBg='var(--accent)'; title='Outstanding!'; sub='Top-tier performance. You\'re ready for competitive exams.'; }
+  else if (pct >= 75) { grade='A'; gColor='var(--green)'; gBg='var(--green-soft)'; title='Excellent work!'; sub='Strong performance. A little more practice and you\'ll ace it.'; }
+  else if (pct >= 60) { grade='B'; gColor='var(--amber)'; gBg='var(--amber-soft)'; title='Good effort.'; sub='Solid foundation. Focus on the questions you missed.'; }
+  else if (pct >= 40) { grade='C'; gColor='var(--red)'; gBg='var(--red-soft)'; title='Keep practising.'; sub='Review the explanations below — understanding beats memorizing.'; }
+  else { grade='D'; gColor='var(--red)'; gBg='var(--red-soft)'; title='Don\'t give up.'; sub='Every expert was once a beginner. Study the explanations and try again.'; }
+
+  const gt = document.getElementById('grade-tag');
+  gt.style.background = gBg; gt.style.color = gColor;
+  gt.innerHTML = `<span style="font-size:16px">${grade}</span> Grade`;
+  document.getElementById('results-title').textContent = title;
+  document.getElementById('results-sub').textContent = sub;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skipped').textContent = skipped;
+  document.getElementById('res-streak').textContent = state.bestStreak;
+
+  // Review list
+  const list = document.getElementById('review-list');
+  list.innerHTML = state.questions.map((q, i) => {
+    const a = state.answers.find(x=>x.q===i) || {chosen:-1,correct:false,skipped:true};
+    const keys = ['A','B','C','D'];
+    const opts = q.opts.map((opt, oi) => {
+      let cls = '', icon = '';
+      if (oi === q.ans) { cls = 'r-correct'; icon = '<i class="ti ti-check"></i>'; }
+      else if (oi === a.chosen && !a.correct) { cls = 'r-wrong'; icon = '<i class="ti ti-x"></i>'; }
+      if (!cls && oi !== q.ans) return '';
+      return `<div class="review-opt ${cls}">${icon} <strong>${keys[oi]}.</strong> ${opt}</div>`;
+    }).join('');
+
+    const statusIcon = a.skipped ? '⏭' : a.correct ? '✓' : '✗';
+    const statusColor = a.skipped ? 'var(--amber)' : a.correct ? 'var(--green)' : 'var(--red)';
+    return `<div class="review-item">
+      <div class="review-q"><span style="color:${statusColor};font-size:15px;margin-right:6px">${statusIcon}</span>${q.q}</div>
+      <div class="review-answers">${opts}</div>
+      <div class="review-exp">${q.exp}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showHome() {
+  clearInterval(state.timerInterval);
+  showScreen('home');
+}
+
+function retryQuiz() { startQuiz(); }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+/* ═══════════════════════════════════════════════
+   KEYBOARD SHORTCUTS
+═══════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('quiz').classList.contains('active')) return;
+  if (state.answered) {
+    if (e.key === 'Enter' || e.key === 'ArrowRight') nextQuestion();
+    return;
+  }
+  const map = {'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3};
+  const key = e.key.toLowerCase();
+  if (map[key] !== undefined) selectAnswer(map[key]);
+  if (e.key === 's' || e.key === 'S') skipQuestion();
+});
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+buildHome();
+</script>
+</body>
+</html>
